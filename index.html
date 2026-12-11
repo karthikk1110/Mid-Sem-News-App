@@ -1,0 +1,310 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>News App</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+
+<div id="loginPage" class="container mt-5" style="max-width:400px">
+    <h2 class="text-center mb-4">NEWS</h2>
+    <div class="border p-4">
+        <h4 class="mb-3">Login</h4>
+        <form onsubmit="login(event)">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control mb-3" required>
+            <label class="form-label">Password</label>
+            <input type="password" class="form-control mb-3" required>
+            <button class="btn btn-dark w-100">Login</button>
+        </form>
+    </div>
+</div>
+
+<div id="app" class="d-none">
+
+<nav class="navbar border-bottom">
+    <div class="container">
+        <a href="#" class="navbar-brand fw-bold" onclick="showPage('homePage')">NEWS</a>
+        <div class="d-flex flex-wrap gap-3 align-items-center">
+            <a href="#" class="text-dark text-decoration-none" onclick="showPage('homePage')">Home</a>
+            <a href="#" class="text-dark text-decoration-none" onclick="showCategory('World')">World</a>
+            <a href="#" class="text-dark text-decoration-none" onclick="showCategory('Sports')">Sports</a>
+            <a href="#" class="text-dark text-decoration-none" onclick="showCategory('Tech')">Tech</a>
+            <a href="#" class="text-dark text-decoration-none" onclick="showPage('searchPage')">Search</a>
+            <a href="#" class="text-dark text-decoration-none" onclick="showPage('adminPage')">⚙ Admin</a>
+            <button class="btn btn-outline-dark btn-sm" onclick="logout()">Log Out</button>
+        </div>
+    </div>
+</nav>
+
+<main class="container my-4">
+
+<section id="homePage">
+    <div class="border p-3 mb-4">
+        <div class="bg-light border text-center p-5">MAIN NEWS IMAGE</div>
+        <h3 class="mt-3" id="mainHeadline">Today's Top Headline</h3>
+        <p id="mainDescription">Read the latest news and important stories.</p>
+        <button class="btn btn-outline-dark btn-sm" onclick="openArticle(0)">Read More →</button>
+    </div>
+
+    <h5 class="mb-3">Latest News</h5>
+    <div class="row" id="homeNews"></div>
+</section>
+
+<section id="categoryPage" class="d-none">
+    <h3 id="categoryTitle"></h3>
+    <div id="categoryNews" class="row mt-3"></div>
+</section>
+
+<section id="articlePage" class="d-none">
+    <button class="btn btn-outline-dark btn-sm mb-3" onclick="goBack()">← Back</button>
+    <div class="bg-light border text-center p-5">NEWS IMAGE</div>
+    <h2 id="articleTitle" class="mt-3"></h2>
+    <p class="text-secondary" id="articleCategory"></p>
+    <p id="articleContent"></p>
+</section>
+
+<section id="searchPage" class="d-none">
+    <h3>Search News</h3>
+    <form class="d-flex gap-2 my-3" onsubmit="searchNews(event)">
+        <input id="searchInput" class="form-control" placeholder="Search news..." required>
+        <button class="btn btn-dark">Search</button>
+    </form>
+    <h5>Top Searches</h5>
+    <div class="d-flex gap-2 flex-wrap mb-4">
+        <button class="btn btn-outline-dark btn-sm" onclick="quickSearch('cricket')">Cricket</button>
+        <button class="btn btn-outline-dark btn-sm" onclick="quickSearch('technology')">Technology</button>
+        <button class="btn btn-outline-dark btn-sm" onclick="quickSearch('world')">World</button>
+    </div>
+    <h5>Search Results</h5>
+    <div id="searchResults"></div>
+</section>
+
+<section id="adminPage" class="d-none">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3>Admin Article List</h3>
+        <button class="btn btn-dark" onclick="newArticle()">+ Add New Article</button>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="adminList"></tbody>
+        </table>
+    </div>
+</section>
+
+<section id="formPage" class="d-none">
+    <h3 id="formTitle">Add New Article</h3>
+    <form onsubmit="saveArticle(event)" class="mt-3">
+        <label class="form-label">Title</label>
+        <input id="newsTitle" class="form-control mb-3" required>
+
+        <label class="form-label">Category</label>
+        <select id="newsCategory" class="form-select mb-3">
+            <option>World</option>
+            <option>Sports</option>
+            <option>Tech</option>
+        </select>
+
+        <label class="form-label">Image URL (optional)</label>
+        <input id="newsImage" type="url" class="form-control mb-3">
+
+        <label class="form-label">Content</label>
+        <textarea id="newsContent" class="form-control mb-3" rows="5" required></textarea>
+
+        <button class="btn btn-dark">Save Article</button>
+        <button type="button" class="btn btn-outline-dark" onclick="showPage('adminPage')">Cancel</button>
+    </form>
+</section>
+
+</main>
+</div>
+
+<script>
+let articles = [
+    {title:"World Leaders Meet for Important Talks",category:"World",content:"World leaders met to discuss important global issues and future cooperation.",image:""},
+    {title:"India Wins an Exciting Cricket Match",category:"Sports",content:"India delivered an impressive performance in an exciting cricket match.",image:""},
+    {title:"New Technology Makes Headlines",category:"Tech",content:"New developments in technology are creating opportunities for the future.",image:""}
+];
+
+let currentPage = "homePage";
+let previousPage = "homePage";
+let editingIndex = -1;
+
+function login(event) {
+    event.preventDefault();
+    document.getElementById("loginPage").classList.add("d-none");
+    document.getElementById("app").classList.remove("d-none");
+    showPage("homePage");
+}
+
+function logout() {
+    document.getElementById("app").classList.add("d-none");
+    document.getElementById("loginPage").classList.remove("d-none");
+    document.querySelector("#loginPage form").reset();
+}
+
+function showPage(page) {
+    document.querySelectorAll("main section").forEach(section => {
+        section.classList.add("d-none");
+    });
+    document.getElementById(page).classList.remove("d-none");
+    previousPage = currentPage;
+    currentPage = page;
+
+    if (page === "homePage") renderHome();
+    if (page === "adminPage") renderAdmin();
+    if (page === "searchPage") {
+        document.getElementById("searchResults").innerHTML = "";
+        document.getElementById("searchInput").value = "";
+    }
+}
+
+function goBack() {
+    showPage(previousPage === "articlePage" ? "homePage" : previousPage);
+}
+
+function showCategory(category) {
+    showPage("categoryPage");
+    document.getElementById("categoryTitle").textContent = category + " News";
+
+    let found = articles.map((article, index) => ({...article, index}))
+        .filter(article => article.category === category);
+
+    document.getElementById("categoryNews").innerHTML = found.length
+        ? found.map(article => newsCard(article)).join("")
+        : "<p>No news available in this category.</p>";
+}
+
+function newsCard(article) {
+    return `
+    <div class="col-md-4 mb-3">
+        <div class="card rounded-0 h-100">
+            ${article.image
+                ? `<img src="${escapeHTML(article.image)}" class="card-img-top" alt="News image" style="height:140px;object-fit:cover">`
+                : `<div class="bg-light border-bottom text-center p-4">News Image</div>`}
+            <div class="card-body">
+                <p class="text-secondary mb-1">${escapeHTML(article.category)}</p>
+                <h6>${escapeHTML(article.title)}</h6>
+                <button class="btn btn-outline-dark btn-sm" onclick="openArticle(${article.index})">Read More →</button>
+            </div>
+        </div>
+    </div>`;
+}
+
+function renderHome() {
+    document.getElementById("mainHeadline").textContent = articles[0]?.title || "No news available";
+    document.getElementById("mainDescription").textContent = articles[0]?.content || "";
+    document.getElementById("homeNews").innerHTML = articles.map((article, index) => ({
+        ...article, index
+    })).map(article => newsCard(article)).join("");
+}
+
+function openArticle(index) {
+    if (!articles[index]) return;
+    previousPage = currentPage;
+    currentPage = "articlePage";
+    document.querySelectorAll("main section").forEach(section => section.classList.add("d-none"));
+    document.getElementById("articlePage").classList.remove("d-none");
+    document.getElementById("articleTitle").textContent = articles[index].title;
+    document.getElementById("articleCategory").textContent = articles[index].category;
+    document.getElementById("articleContent").textContent = articles[index].content;
+}
+
+function searchNews(event) {
+    event.preventDefault();
+    let query = document.getElementById("searchInput").value.trim().toLowerCase();
+    let found = articles.map((article, index) => ({...article, index}))
+        .filter(article =>
+            article.title.toLowerCase().includes(query) ||
+            article.content.toLowerCase().includes(query) ||
+            article.category.toLowerCase().includes(query)
+        );
+
+    document.getElementById("searchResults").innerHTML = found.length
+        ? found.map(article => `
+            <div class="border-bottom py-3">
+                <h5>${escapeHTML(article.title)}</h5>
+                <p>${escapeHTML(article.category)} — ${escapeHTML(article.content)}</p>
+                <button class="btn btn-outline-dark btn-sm" onclick="openArticle(${article.index})">Read More</button>
+            </div>`).join("")
+        : "<p>No matching news found.</p>";
+}
+
+function quickSearch(query) {
+    document.getElementById("searchInput").value = query;
+    searchNews({preventDefault:function(){}});
+}
+
+function renderAdmin() {
+    document.getElementById("adminList").innerHTML = articles.map((article, index) => `
+        <tr>
+            <td>${escapeHTML(article.title)}</td>
+            <td>${escapeHTML(article.category)}</td>
+            <td>
+                <button class="btn btn-outline-dark btn-sm" onclick="editArticle(${index})">Edit</button>
+                <button class="btn btn-outline-secondary btn-sm" onclick="deleteArticle(${index})">Delete</button>
+            </td>
+        </tr>`).join("");
+}
+
+function newArticle() {
+    editingIndex = -1;
+    document.getElementById("formTitle").textContent = "Add New Article";
+    document.querySelector("#formPage form").reset();
+    showPage("formPage");
+}
+
+function editArticle(index) {
+    editingIndex = index;
+    document.getElementById("formTitle").textContent = "Edit Article";
+    document.getElementById("newsTitle").value = articles[index].title;
+    document.getElementById("newsCategory").value = articles[index].category;
+    document.getElementById("newsImage").value = articles[index].image;
+    document.getElementById("newsContent").value = articles[index].content;
+    showPage("formPage");
+}
+
+function saveArticle(event) {
+    event.preventDefault();
+
+    let article = {
+        title: document.getElementById("newsTitle").value.trim(),
+        category: document.getElementById("newsCategory").value,
+        image: document.getElementById("newsImage").value.trim(),
+        content: document.getElementById("newsContent").value.trim()
+    };
+
+    if (editingIndex === -1) articles.push(article);
+    else articles[editingIndex] = article;
+
+    showPage("adminPage");
+}
+
+function deleteArticle(index) {
+    if (confirm("Delete this article?")) {
+        articles.splice(index, 1);
+        renderAdmin();
+    }
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;",
+        '"':"&quot;", "'":"&#39;"
+    })[char]);
+}
+</script>
+
+</body>
+</html>
